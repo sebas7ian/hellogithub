@@ -1,6 +1,7 @@
 name: Build Calculadora SB7 APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - copilot/build-calculadora-apk-final
