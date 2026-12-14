@@ -1,0 +1,56 @@
+name: Build Calculadora SB7 APK
+
+on:
+  push:
+    branches:
+      - copilot/build-calculadora-apk-final
+    paths:
+      - calculadora_sb7_v20/**
+      - .github/workflows/build-calculadora-apk.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf libffi-dev libltdl-dev libncurses5-dev \
+            libssl-dev libtool pkg-config zlib1g-dev
+
+      - name: Install Buildozer
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install buildozer==1.5.0 Cython==0.29.36
+
+      - name: Build debug APK
+        working-directory: calculadora_sb7_v20
+        run: |
+          export PATH="$PWD/../.venv/bin:$PATH"
+          buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculadora-sb7-android-apk
+          path: calculadora_sb7_v20/bin/*.apk
+          if-no-files-found: error
+          retention-days: 7
